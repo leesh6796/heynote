@@ -11,6 +11,7 @@ import {
     UPDATE_START_DOWNLOAD,
     UPDATE_INSTALL_AND_RESTART,
     UPDATE_CHECK_FOR_UPDATES,
+    AUTO_UPDATE_DISABLED,
 } from '@/src/common/constants'
 import { setForceQuit } from "./index";
 
@@ -28,7 +29,7 @@ autoUpdater.autoDownload = false
 autoUpdater.allowDowngrade = true
 
 export function updateAutoInstallUpdates() {
-    const autoInstallUpdates = CONFIG.get("settings.autoInstallUpdates") !== false
+    const autoInstallUpdates = !AUTO_UPDATE_DISABLED && CONFIG.get("settings.autoInstallUpdates") !== false
     autoUpdater.autoDownload = autoInstallUpdates
     autoUpdater.autoInstallOnAppQuit = autoInstallUpdates
 }
@@ -66,10 +67,16 @@ autoUpdater.on('download-progress', (info) => {
 
 // handle messages from Vue components
 ipcMain.handle(UPDATE_START_DOWNLOAD, () => {
+    if (AUTO_UPDATE_DISABLED) {
+        return
+    }
     autoUpdater.downloadUpdate()
 })
 
 ipcMain.handle(UPDATE_INSTALL_AND_RESTART, () => {
+    if (AUTO_UPDATE_DISABLED) {
+        return
+    }
     setImmediate(() => {
         // make sure we can quite the app if it's in the Tray/Menu bar
         setForceQuit()
@@ -79,6 +86,9 @@ ipcMain.handle(UPDATE_INSTALL_AND_RESTART, () => {
 
 
 export function checkForUpdates() {
+    if (AUTO_UPDATE_DISABLED) {
+        return
+    }
     autoUpdater.allowPrerelease = CONFIG.get("settings.allowBetaVersions")
     autoUpdater.checkForUpdates()
     // for development, the autoUpdater will not work, so we need to trigger the event manually

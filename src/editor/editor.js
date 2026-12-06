@@ -2,7 +2,7 @@ import { Annotation, EditorState, Compartment, Facet, EditorSelection, Transacti
 import { EditorView, keymap as cmKeymap, drawSelection, highlightWhitespace } from "@codemirror/view"
 import { ensureSyntaxTree, foldState, foldEffect } from "@codemirror/language"
 import { markdown, markdownKeymap } from "@codemirror/lang-markdown"
-import { undo, redo } from "@codemirror/commands"
+import { undo, redo, isolateHistory } from "@codemirror/commands"
 
 import { heynoteLight } from "./theme/light.js"
 import { heynoteDark } from "./theme/dark.js"
@@ -27,6 +27,7 @@ import { links } from "./links.js"
 import { colorPreviewExtension } from "./color-preview.js"
 import { indentation } from "./indentation.js"
 import { HEYNOTE_COMMANDS } from "./commands.js";
+import { outlineExtension, getOutline, getActiveOutlineIndex } from "./outline.js"
 import { NoteFormat } from "../common/note-format.js"
 import { AUTO_SAVE_INTERVAL } from "../common/constants.js"
 import { useHeynoteStore } from "../stores/heynote-store.js";
@@ -116,6 +117,7 @@ export class HeynoteEditor {
                 heynoteSearch,
                 heynoteLang(),
                 noteBlockExtension(this),
+                outlineExtension(this),
                 languageDetection(path, () => this),
                 
                 this.cursorBlinkCompartment.of(drawSelection({cursorBlinkRate})),
@@ -277,6 +279,73 @@ export class HeynoteEditor {
 
     getBlocks() {
         return this.view.state.facet(blockState)
+    }
+
+    getOutline() {
+        const items = getOutline(this.view.state)
+        return {
+            items,
+            activeIndex: getActiveOutlineIndex(items, this.view.state.selection.main.head),
+        }
+    }
+
+    /**
+     * Delete the blocks containing the given document positions in a single transaction
+     * (so that one undo restores all of them).
+     */
+    deleteBlocksAt(positions) {
+        const state = this.view.state
+        const blocks = state.field(blockState)
+        const toDelete = new Set()
+        for (const pos of positions) {
+            const idx = blocks.findIndex(b => b.content.from <= pos && pos <= b.content.to)
+            if (idx !== -1) {
+                toDelete.add(idx)
+            }
+        }
+        if (toDelete.size === 0) {
+            return
+        }
+
+        let changes, cursor
+        if (toDelete.size === blocks.length) {
+            // deleting every block: leave a single empty default block
+            const replace = getBlockDelimiter(this.defaultBlockToken, this.defaultBlockAutoDetect)
+            changes = state.changes({from: 0, to: state.doc.length, insert: replace})
+            cursor = replace.length
+        } else {
+            const sorted = [...toDelete].sort((a, b) => a - b)
+            changes = state.changes(sorted.map(i => ({from: blocks[i].range.from, to: blocks[i].range.to})))
+            // put the cursor at the start of the first remaining block after the (first) deleted
+            // block, or at the end of the closest remaining block before it
+            const first = sorted[0]
+            const next = blocks.findIndex((b, i) => i > first && !toDelete.has(i))
+            if (next !== -1) {
+                cursor = changes.mapPos(blocks[next].content.from)
+            } else {
+                let prev = first - 1
+                while (toDelete.has(prev)) {
+                    prev--
+                }
+                cursor = changes.mapPos(blocks[prev].content.to)
+            }
+        }
+
+        this.view.dispatch({
+            changes,
+            selection: EditorSelection.cursor(cursor),
+            scrollIntoView: true,
+            annotations: [heynoteEvent.of(DELETE_BLOCK), isolateHistory.of("full")],
+        })
+    }
+
+    scrollToOutlineItem(pos) {
+        pos = Math.max(0, Math.min(pos, this.view.state.doc.length))
+        this.view.dispatch({
+            selection: {anchor: pos, head: pos},
+            effects: EditorView.scrollIntoView(pos, {y: "start", yMargin: 40}),
+        })
+        this.view.focus()
     }
 
     getCursorPosition() {

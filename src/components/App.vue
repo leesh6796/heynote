@@ -23,6 +23,7 @@
     import TabBar from './tabs/TabBar.vue'
     import DrawImageModal from './draw/DrawImageModal.vue'
     import LeftPanel from './LeftPanel.vue'
+    import OutlinePanel from './OutlinePanel.vue'
 
     export default {
         components: {
@@ -37,6 +38,7 @@
             TabBar,
             DrawImageModal,
             LeftPanel,
+            OutlinePanel,
         },
 
         data() {
@@ -73,6 +75,10 @@
                 } else {
                     this.openBufferSelector()
                 }
+            })
+
+            window.heynote.mainProcess.on('outline:deleteSelected', () => {
+                this.heynoteStore.deleteOutlineSelection()
             })
 
             window.heynote.mainProcess.on('tab:createNew', () => {
@@ -144,6 +150,7 @@
                 "drawImageUrl",
                 "drawImageId",
                 "showLeftPanel",
+                "showOutlinePanel",
                 "isFullscreen",
             ]),
             ...mapState(useSettingsStore, [
@@ -249,6 +256,11 @@
                 this.focusEditor()
             },
 
+            toggleOutlinePanel() {
+                this.heynoteStore.executeCommand("toggleOutlinePanel")
+                this.focusEditor()
+            },
+
             onMoveCurrentBlockToOtherEditor(path) {
                 this.editorCacheStore.moveCurrentBlockToOtherEditor(path)
                 this.closeMoveToBufferSelector()
@@ -287,10 +299,11 @@
 <template>
     <div 
         class="container" 
-        :class="{'tab-bar-visible':showTabBar, 'left-panel-visible': showLeftPanel}"
+        :class="{'tab-bar-visible':showTabBar, 'left-panel-visible': showLeftPanel || showOutlinePanel}"
     >   
         <div class="main-container">
             <LeftPanel v-if="showLeftPanel" />
+            <OutlinePanel v-if="showOutlinePanel" />
             <div class="editor-container">
                 <TabBar v-if="showTabBar" />
                 <Editor 
@@ -314,6 +327,7 @@
             @toggleSpellcheck="toggleSpellcheck"
             @toggleAlwaysOnTop="toggleAlwaysOnTop"
             @toggleLeftPanel="toggleLeftPanel"
+            @toggleOutlinePanel="toggleOutlinePanel"
             @click="() => {$refs.editor.focus()}"
             class="status" 
         />
@@ -381,7 +395,8 @@
             flex-direction: row
             .editor-container
                 height: 100%
-                width: calc(100% - var(--left-panel-width))
+                width: 0
+                min-width: 0
                 flex-grow: 1
                 .editor
                     height: 100%

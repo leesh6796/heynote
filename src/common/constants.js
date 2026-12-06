@@ -1,6 +1,12 @@
 export const SCRATCH_FILE_NAME = "scratch.txt"
+
+// This is a custom (forked) build: auto updates are disabled so that an official
+// release never overwrites it. Official releases can be downloaded manually.
+export const AUTO_UPDATE_DISABLED = true
+export const OFFICIAL_DOWNLOAD_URL = "https://heynote.com"
 export const AUTO_SAVE_INTERVAL = 2000
 export const DEFAULT_LEFT_PANEL_WIDTH = 210
+export const DEFAULT_OUTLINE_PANEL_WIDTH = 200
 
 export const WINDOW_CLOSE_EVENT = "window-close"
 export const WINDOW_FULLSCREEN_STATE = "window-fullscreen-state"

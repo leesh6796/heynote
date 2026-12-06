@@ -28,6 +28,7 @@
                 "isFocused",
                 "currentBufferName",
                 "showLeftPanel",
+                "showOutlinePanel",
             ]),
             ...mapState(useSettingsStore, [
                 "theme",
@@ -91,7 +92,7 @@
 
 <template>
     <nav :class="className" :style="style">
-        <MainMenuButton v-if="!showLeftPanel" />
+        <MainMenuButton v-if="!showLeftPanel && !showOutlinePanel" />
         <template v-if="showTabs">
             <div class="scroller" tabindex="-1">
                 <draggable 

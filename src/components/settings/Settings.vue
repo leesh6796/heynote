@@ -5,6 +5,7 @@
     import { useHeynoteStore } from "@/src/stores/heynote-store"
 
     import { LANGUAGES } from '../../editor/languages.js'
+    import { AUTO_UPDATE_DISABLED, OFFICIAL_DOWNLOAD_URL } from '@/src/common/constants'
     import KeyboardHotkey from "./KeyboardHotkey.vue"
     import TabListItem from "./TabListItem.vue"
     import TabContent from "./TabContent.vue"
@@ -77,6 +78,8 @@
 
                 activeTab: "general",
                 isWebApp: window.heynote.platform.isWebApp,
+                autoUpdateDisabled: AUTO_UPDATE_DISABLED,
+                officialDownloadUrl: OFFICIAL_DOWNLOAD_URL,
                 customBufferLocation: !!this.initialSettings.bufferPath,
                 systemFonts: [[defaultFontFamily, defaultFontFamily + " (default)"]],
                 defaultFontSize: defaultFontSize,
@@ -529,7 +532,17 @@
                             </div>
                         </div>
 
-                        <div class="row" v-if="!isWebApp">
+                        <div class="row" v-if="!isWebApp && autoUpdateDisabled">
+                            <div class="entry">
+                                <h2>Updates</h2>
+                                <p class="custom-build-notice">
+                                    This is a custom build of Heynote, so automatic updates are disabled.
+                                    To get the official version, download it from
+                                    <a :href="officialDownloadUrl" target="_blank">{{ officialDownloadUrl.replace("https://", "") }}</a>.
+                                </p>
+                            </div>
+                        </div>
+                        <div class="row" v-if="!isWebApp && !autoUpdateDisabled">
                             <div class="entry">
                                 <h2>Auto Update</h2>
                                 <label>
@@ -550,7 +563,7 @@
                                 </label>
                             </div>
                         </div>
-                        <div class="row" v-if="!isWebApp">
+                        <div class="row" v-if="!isWebApp && !autoUpdateDisabled">
                             <div class="entry">
                                 <h2>Beta Versions</h2>
                                 <label>
@@ -659,6 +672,12 @@
                                 font-weight: 600
                                 margin-bottom: 10px
                                 font-size: 14px
+                            .custom-build-notice
+                                max-width: 420px
+                                line-height: 1.5
+                                font-size: 13px
+                                a
+                                    color: #48b57e
                             select
                                 width: 200px
                                 &:focus

@@ -10,7 +10,7 @@ import {
     LIBRARY_SEARCH_START, LIBRARY_SEARCH_CANCEL, LIBRARY_SEARCH_MATCH, LIBRARY_SEARCH_DONE, LIBRARY_SEARCH_ERROR,
 } from '@/src/common/constants'
 
-import { menu, getTrayMenu, getEditorContextMenu, getTabContextMenu, getBufferTreeContextMenu, getBufferTreeDirectoryContextMenu, getBufferTreeBackgroundContextMenu, getSpellcheckingContextMenu } from './menu'
+import { menu, getTrayMenu, getEditorContextMenu, getTabContextMenu, getOutlineContextMenu, getBufferTreeContextMenu, getBufferTreeDirectoryContextMenu, getBufferTreeBackgroundContextMenu, getSpellcheckingContextMenu } from './menu'
 import CONFIG from "../config"
 import { isDev, isLinux, isMac, isWindows } from '../detect-platform';
 import { initializeAutoUpdate, checkForUpdates, updateAutoInstallUpdates } from './auto-update';
@@ -571,6 +571,14 @@ ipcMain.handle("showTabContextMenu", (event, tabPath) =>  {
         win?.webContents.send(CONTEXT_MENU_CLOSED)
     })
     menu.popup({window: win});
+})
+
+ipcMain.handle("showOutlineContextMenu", (event, count) => {
+    const menu = getOutlineContextMenu(win, count)
+    menu.once("menu-will-close", () => {
+        win?.webContents.send(CONTEXT_MENU_CLOSED)
+    })
+    menu.popup({ window: win })
 })
 
 ipcMain.handle("showBufferTreeContextMenu", (event, bufferPath) => {

@@ -71,8 +71,6 @@ export const DEFAULT_KEYMAP = [
     cmd("Mod-Alt-ArrowDown", "newCursorBelow"),
     cmd("Mod-Alt-ArrowUp", "newCursorAbove"),
     cmd("Mod-Shift-d", "deleteBlock"),
-    cmd(isMac ? "Cmd-Shift-[" : "Ctrl-Shift-[", "foldCode"),
-    cmd(isMac ? "Cmd-Shift-]" : "Ctrl-Shift-]", "unfoldCode"),
 
     // search keymap
     cmd("Mod-d", "selectNextOccurrence"),
@@ -127,6 +125,8 @@ export const DEFAULT_KEYMAP = [
     cmd("Mod-Shift-t", "reopenLastClosedTab"),
     cmd("Ctrl-Tab", "nextTab"),
     cmd("Ctrl-Shift-Tab", "previousTab"),
+    cmd("Mod-Shift-]", "nextTab"),
+    cmd("Mod-Shift-[", "previousTab"),
     cmd("Mod-1", "switchToTab1"),
     cmd("Mod-2", "switchToTab2"),
     cmd("Mod-3", "switchToTab3"),
@@ -140,6 +140,7 @@ export const DEFAULT_KEYMAP = [
 
     // sidebar
     cmd("Mod-Shift-s", "toggleLeftPanel"),
+    cmd("Mod-Shift-o", "toggleOutlinePanel"),
     cmd("Mod-Shift-e", "openBufferExplorer"),
     cmd("Mod-Shift-f", "openLibrarySearch"),
 
@@ -306,7 +307,7 @@ export function getAllKeyBindingsForCommand(command, keymapName, userKeymap, ema
     const capturingCommands = new Set([
         "nothing", 
         "toggleAlwaysOnTop", 
-        "toggleLeftPanel", "openBufferExplorer", "openLibrarySearch",
+        "toggleLeftPanel", "toggleOutlinePanel", "openBufferExplorer", "openLibrarySearch",
         "openLanguageSelector", "openBufferSelector", "openCreateNewBuffer", "openMoveToBuffer", "openCommandPalette", 
         "closeCurrentTab", "reopenLastClosedTab", "nextTab", "previousTab", 
         "switchToTab1", "switchToTab2", "switchToTab3", "switchToTab4", "switchToTab5", "switchToTab6", "switchToTab7", "switchToTab8", "switchToTab9", "switchToLastTab"
