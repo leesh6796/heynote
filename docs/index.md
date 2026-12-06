@@ -54,6 +54,10 @@ Available for Mac, Windows, and Linux.
 ⌘ + ⌥ + [           Fold block(s)
 ⌘ + ⌥ + ]           Unfold block(s)
 ⌘ + ⌥ + .           Toggle block fold
+⌘ + 1…9             Switch to tab 1…9 (⌘ + 0 for the last tab)
+⌘ + Shift + ] / [   Switch to next/previous tab
+⌘ + Shift + S       Toggle the note list sidebar
+⌘ + Shift + O       Toggle the outline panel
 ```
 
 **On Windows and Linux**
@@ -77,6 +81,10 @@ Alt + Shift + F        Format block content (works for JSON, JavaScript, HTML, C
 Ctrl + Alt + [         Fold block(s)
 Ctrl + Alt + ]         Unfold block(s)
 Ctrl + Alt + .         Toggle block fold
+Ctrl + 1…9             Switch to tab 1…9 (Ctrl + 0 for the last tab)
+Ctrl + Shift + ] / [   Switch to next/previous tab
+Ctrl + Shift + S       Toggle the note list sidebar
+Ctrl + Shift + O       Toggle the outline panel
 ```
 
 You can see all the key bindings in the command palette and in Settings under Key Bindings.

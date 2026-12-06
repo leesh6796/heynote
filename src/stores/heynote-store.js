@@ -8,7 +8,7 @@ import { useSettingsStore } from "./settings-store"
 import { 
     SCRATCH_FILE_NAME, WINDOW_FULLSCREEN_STATE, WINDOW_FOCUS_STATE, 
     SAVE_TABS_STATE, LOAD_TABS_STATE, CONTEXT_MENU_CLOSED,
-    DEFAULT_LEFT_PANEL_WIDTH, FOCUS_EDITOR_EVENT,
+    DEFAULT_LEFT_PANEL_WIDTH, DEFAULT_OUTLINE_PANEL_WIDTH, FOCUS_EDITOR_EVENT,
 } from "../common/constants"
 
 
@@ -29,6 +29,11 @@ export const useHeynoteStore = defineStore("heynote", {
         currentCursorLine: null,
         currentSelectionSize: null,
         currentCreatedTime: null,
+        outline: [],
+        outlineActiveIndex: -1,
+        // indices (into outline) of the items selected in the outline panel
+        outlineSelection: [],
+        outlineSelectionAnchor: null,
         libraryId: 0,
         createBufferParams: {
             mode: "new",
@@ -47,7 +52,9 @@ export const useHeynoteStore = defineStore("heynote", {
         drawImageId: null,
 
         showLeftPanel: window.heynote.settings.showLeftPanel ?? true,
+        showOutlinePanel: window.heynote.settings.showOutlinePanel ?? true,
         leftPanelWidth: window.heynote.settings.leftPanelWidth ?? DEFAULT_LEFT_PANEL_WIDTH,
+        outlinePanelWidth: window.heynote.settings.outlinePanelWidth ?? DEFAULT_OUTLINE_PANEL_WIDTH,
         currentLeftPanel: "buffer-tree",
         hideLeftPanelOnLibrarySearchEscape: false,
         librarySearchFocusRequestId: 0,
@@ -65,6 +72,43 @@ export const useHeynoteStore = defineStore("heynote", {
 
         setBuffers(buffers) {
             this.buffers = buffers
+        },
+
+        refreshOutline() {
+            const editor = toRaw(this.currentEditor)
+            if (!editor?.view) {
+                this.outline = []
+                this.outlineActiveIndex = -1
+                this.clearOutlineSelection()
+                return
+            }
+            const { items, activeIndex } = editor.getOutline()
+            const changed = items.length !== this.outline.length ||
+                items.some((item, i) => item.pos !== this.outline[i].pos || item.text !== this.outline[i].text)
+            this.outline = items
+            this.outlineActiveIndex = activeIndex
+            if (changed) {
+                // indices are no longer valid
+                this.clearOutlineSelection()
+            }
+        },
+
+        clearOutlineSelection() {
+            this.outlineSelection = []
+            this.outlineSelectionAnchor = null
+        },
+
+        deleteOutlineSelection() {
+            const editor = toRaw(this.currentEditor)
+            if (!editor || this.outlineSelection.length === 0) {
+                return
+            }
+            const positions = this.outlineSelection
+                .map(i => this.outline[i]?.pos)
+                .filter(pos => pos !== undefined)
+            this.clearOutlineSelection()
+            editor.deleteBlocksAt(positions)
+            editor.focus()
         },
 
         focusEditor() {
@@ -85,6 +129,19 @@ export const useHeynoteStore = defineStore("heynote", {
 
         toggleLeftPanel() {
             this.setLeftPanelVisible(!this.showLeftPanel, true)
+        },
+
+        setOutlinePanelVisible(visible, persist = true) {
+            this.showOutlinePanel = visible
+            if (persist) {
+                useSettingsStore().updateSettings({
+                    showOutlinePanel: this.showOutlinePanel,
+                })
+            }
+        },
+
+        toggleOutlinePanel() {
+            this.setOutlinePanelVisible(!this.showOutlinePanel, true)
         },
 
         openBufferExplorer() {
@@ -583,6 +640,10 @@ export async function initHeynoteStore() {
     watch(() => heynoteStore.leftPanelWidth, () => {
         //console.log("updating --left-panel-width")
         document.documentElement.style.setProperty("--left-panel-width", heynoteStore.leftPanelWidth + "px");
+    }, {immediate:true})
+
+    watch(() => heynoteStore.outlinePanelWidth, () => {
+        document.documentElement.style.setProperty("--outline-panel-width", heynoteStore.outlinePanelWidth + "px");
     }, {immediate:true})
 
     heynoteStore.systemLocale = toSafeBrowserLocale(await window.heynote.getSystemLocale())

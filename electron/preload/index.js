@@ -13,6 +13,7 @@ import {
     UPDATE_DOWNLOADED,
     UPDATE_CHECK_FOR_UPDATES,
     GET_SYSTEM_LOCALE,
+    AUTO_UPDATE_DISABLED,
 } from "@/src/common/constants"
 import CONFIG from "../config"
 import getCurrencyData from "./currency"
@@ -155,7 +156,7 @@ contextBridge.exposeInMainWorld("heynote", {
         return await getCurrencyData()
     },
 
-    autoUpdate: {
+    autoUpdate: AUTO_UPDATE_DISABLED ? undefined : {
         callbacks(callbacks) {
             ipcRenderer.on(UPDATE_AVAILABLE_EVENT, (event, info) => callbacks?.updateAvailable(info))
             ipcRenderer.on(UPDATE_NOT_AVAILABLE_EVENT, (event) => callbacks?.updateNotAvailable())

@@ -113,6 +113,13 @@
         >
             <span class="icon icon-format"></span>
         </div>
+        <div 
+            @click.stop="$emit('toggleOutlinePanel')"
+            class="status-block outline-toggle clickable"
+            :title="getTooltip('Toggle Outline', 'toggleOutlinePanel')"
+        >
+            <span class="icon"></span>
+        </div>
         <div class="status-block line-number">
             Ln <span class="num">{{ currentCursorLine?.line }}</span>
             Col <span class="num">{{ currentCursorLine?.col }}</span>
@@ -247,6 +254,15 @@
                 background-position: center center
                 background-image: url("@/assets/icons/sidebar.svg")
         
+        .outline-toggle
+            padding-top: 0
+            padding-bottom: 0
+            .icon
+                background-size: 13px
+                background-repeat: no-repeat
+                background-position: center center
+                background-image: url("@/assets/icons/outline.svg")
+
         .format
             padding-top: 0
             padding-bottom: 0

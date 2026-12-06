@@ -251,6 +251,17 @@ export function getEditorContextMenu(win) {
     ])
 }
 
+export function getOutlineContextMenu(win, count) {
+    return Menu.buildFromTemplate([
+        {
+            label: count > 1 ? `Delete ${count} Blocks` : 'Delete Block',
+            click: () => {
+                win?.webContents.send('outline:deleteSelected')
+            },
+        },
+    ])
+}
+
 export function getTabContextMenu(win, tabPath) {
     const isScratchFile = tabPath === SCRATCH_FILE_NAME
     

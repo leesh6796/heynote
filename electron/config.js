@@ -1,7 +1,7 @@
 import { app } from "electron"
 import Store from "electron-store"
 import { generateClientId, TEST_CLIENT_ID } from "../src/common/client-id"
-import { DEFAULT_LEFT_PANEL_WIDTH } from "../src/common/constants"
+import { DEFAULT_LEFT_PANEL_WIDTH, DEFAULT_OUTLINE_PANEL_WIDTH } from "../src/common/constants"
 import { isMac } from "./detect-platform"
 
 // the process.type === "browser" check is needed because both the main and renderer process 
@@ -54,7 +54,9 @@ const schema = {
             "showTabs": {type: "boolean", default: true},
             "showTabsInFullscreen": {type: "boolean", default: true},
             "showLeftPanel": {type: "boolean", default: true},
+            "showOutlinePanel": {type: "boolean", default: true},
             "leftPanelWidth": {type: "integer", default: DEFAULT_LEFT_PANEL_WIDTH},
+            "outlinePanelWidth": {type: "integer", default: DEFAULT_OUTLINE_PANEL_WIDTH},
             "bufferTreeOpenFolders": {
                 type: "array",
                 items: {type: "string"},
@@ -152,7 +154,9 @@ const defaults = {
         showLineNumberGutter: true,
         showFoldGutter: true,
         showLeftPanel: true,
+        showOutlinePanel: true,
         leftPanelWidth: DEFAULT_LEFT_PANEL_WIDTH,
+        outlinePanelWidth: DEFAULT_OUTLINE_PANEL_WIDTH,
         bufferTreeOpenFolders: [],
         autoUpdate: true,
         autoInstallUpdates: true,

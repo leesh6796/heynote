@@ -111,6 +111,13 @@ export function toggleLeftPanel(editor) {
     }
 }
 
+export function toggleOutlinePanel(editor) {
+    return (view) => {
+        useHeynoteStore().toggleOutlinePanel()
+        return true
+    }
+}
+
 export function openBufferExplorer(editor) {
     return (view) => {
         useHeynoteStore().openBufferExplorer()
@@ -174,6 +181,7 @@ const HEYNOTE_COMMANDS = {
     unfoldBlock: cmd(unfoldBlock, "Block", "Unfold block"),
     toggleBlockFold: cmd(toggleBlockFold, "Block", "Toggle block fold"),
     toggleLeftPanel: cmd(toggleLeftPanel, "Editor", "Toggle left sidebar panel", global),
+    toggleOutlinePanel: cmd(toggleOutlinePanel, "Editor", "Toggle outline panel", global),
     openBufferExplorer: cmd(openBufferExplorer, "Buffer", "Open buffer explorer", global),
     openLibrarySearch: cmd(openLibrarySearch, "Search", "Open library search", global),
 
