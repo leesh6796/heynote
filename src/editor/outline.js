@@ -54,6 +54,9 @@ export const outlineExtension = (editor) => {
             const blocksChanged = update.startState.field(blockState) !== update.state.field(blockState)
             if (update.docChanged || blocksChanged) {
                 heynoteStore.refreshOutline()
+                if (heynoteStore.readingMode) {
+                    heynoteStore.readingDocVersion++
+                }
             } else if (update.selectionSet) {
                 heynoteStore.outlineActiveIndex = getActiveOutlineIndex(
                     heynoteStore.outline,

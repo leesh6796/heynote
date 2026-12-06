@@ -127,20 +127,22 @@ export const DEFAULT_KEYMAP = [
     cmd("Ctrl-Shift-Tab", "previousTab"),
     cmd("Mod-Shift-]", "nextTab"),
     cmd("Mod-Shift-[", "previousTab"),
-    cmd("Mod-1", "switchToTab1"),
-    cmd("Mod-2", "switchToTab2"),
-    cmd("Mod-3", "switchToTab3"),
-    cmd("Mod-4", "switchToTab4"),
-    cmd("Mod-5", "switchToTab5"),
-    cmd("Mod-6", "switchToTab6"),
-    cmd("Mod-7", "switchToTab7"),
-    cmd("Mod-8", "switchToTab8"),
-    cmd("Mod-9", "switchToTab9"),
-    cmd("Mod-0", "switchToLastTab"),
+    // outline
+    cmd("Mod-1", "gotoOutlineItem1"),
+    cmd("Mod-2", "gotoOutlineItem2"),
+    cmd("Mod-3", "gotoOutlineItem3"),
+    cmd("Mod-4", "gotoOutlineItem4"),
+    cmd("Mod-5", "gotoOutlineItem5"),
+    cmd("Mod-6", "gotoOutlineItem6"),
+    cmd("Mod-7", "gotoOutlineItem7"),
+    cmd("Mod-8", "gotoOutlineItem8"),
+    cmd("Mod-9", "gotoOutlineItem9"),
+    cmd("Mod-0", "gotoLastOutlineItem"),
 
     // sidebar
     cmd("Mod-Shift-s", "toggleLeftPanel"),
     cmd("Mod-Shift-o", "toggleOutlinePanel"),
+    cmd("Mod-e", "toggleBlockPreview"),
     cmd("Mod-Shift-e", "openBufferExplorer"),
     cmd("Mod-Shift-f", "openLibrarySearch"),
 
@@ -307,10 +309,11 @@ export function getAllKeyBindingsForCommand(command, keymapName, userKeymap, ema
     const capturingCommands = new Set([
         "nothing", 
         "toggleAlwaysOnTop", 
-        "toggleLeftPanel", "toggleOutlinePanel", "openBufferExplorer", "openLibrarySearch",
+        "toggleLeftPanel", "toggleOutlinePanel", "toggleReadingMode", "openBufferExplorer", "openLibrarySearch",
         "openLanguageSelector", "openBufferSelector", "openCreateNewBuffer", "openMoveToBuffer", "openCommandPalette", 
         "closeCurrentTab", "reopenLastClosedTab", "nextTab", "previousTab", 
-        "switchToTab1", "switchToTab2", "switchToTab3", "switchToTab4", "switchToTab5", "switchToTab6", "switchToTab7", "switchToTab8", "switchToTab9", "switchToLastTab"
+        "switchToTab1", "switchToTab2", "switchToTab3", "switchToTab4", "switchToTab5", "switchToTab6", "switchToTab7", "switchToTab8", "switchToTab9", "switchToLastTab",
+        "gotoOutlineItem1", "gotoOutlineItem2", "gotoOutlineItem3", "gotoOutlineItem4", "gotoOutlineItem5", "gotoOutlineItem6", "gotoOutlineItem7", "gotoOutlineItem8", "gotoOutlineItem9", "gotoLastOutlineItem"
     ])
 
     const capturedKeys = new Set()

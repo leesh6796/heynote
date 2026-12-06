@@ -232,7 +232,8 @@ test("search query persists between editor instances", async ({ page }) => {
     await expect(page.locator(".search-panel input[main-field]")).toHaveValue("shared search")
     await page.locator("body").press("Escape")
 
-    await page.locator("body").press(heynotePage.agnosticKey("Mod+1"))
+    // switch back to the first tab
+    await page.locator("body").press(heynotePage.agnosticKey("Mod+Shift+BracketLeft"))
     await page.locator("body").press(heynotePage.agnosticKey("Mod+f"))
     await expect(page.locator(".search-panel input[main-field]")).toHaveValue("shared search")
 })

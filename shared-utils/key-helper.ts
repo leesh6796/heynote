@@ -25,10 +25,11 @@ export const keyHelpStr = (platform: string, extended: boolean = false) => {
             [`${modChar} + ${altChar} + [`, "Fold block(s)"],
             [`${modChar} + ${altChar} + ]`, "Unfold block(s)"],
             [`${modChar} + ${altChar} + .`, "Toggle block fold"],
-            [`${modChar} + 1…9`, `Switch to tab 1…9 (${modChar} + 0 for the last tab)`],
+            [`${modChar} + 1…9`, `Go to outline item 1…9 (${modChar} + 0 for the last item)`],
             [`${modChar} + Shift + ] / [`, "Switch to next/previous tab"],
             [`${modChar} + Shift + S`, "Toggle the note list sidebar"],
             [`${modChar} + Shift + O`, "Toggle the outline panel"],
+            [`${modChar} + E`, "Toggle preview (rendered markdown) of the current block"],
         )
     }
     

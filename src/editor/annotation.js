@@ -14,6 +14,7 @@ export const SET_FONT = "heynote-set-font"
 export const SEARCH_SETTINGS_UPDATED = "heynote-search-settings-updates"
 export const UPDATE_CREATED = "heynote-update-created"
 export const IMAGE_RESIZE = "heynote-image-resize"
+export const CHECKBOX_TOGGLE = "heynote-checkbox-toggle"
 
 
 // This function checks if any of the transactions has the given Heynote annotation

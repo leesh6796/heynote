@@ -40,11 +40,9 @@ test("Mod+Shift+] and Mod+Shift+[ cycle through open tabs (wrapping)", async ({ 
     await expect(activeTab(page)).toContainText("Buffer 2")
 })
 
-test("Mod+1/2/3 switch to tab by position", async ({ page }) => {
+test("Mod+1/2/3 no longer switch tabs", async ({ page }) => {
+    await expect(activeTab(page)).toContainText("Buffer 2")
     await page.locator("body").press(heynotePage.agnosticKey("Mod+1"))
-    await expect(activeTab(page)).toContainText("Scratch")
-    await page.locator("body").press(heynotePage.agnosticKey("Mod+2"))
-    await expect(activeTab(page)).toContainText("Buffer 1")
-    await page.locator("body").press(heynotePage.agnosticKey("Mod+3"))
+    await page.waitForTimeout(100)
     await expect(activeTab(page)).toContainText("Buffer 2")
 })

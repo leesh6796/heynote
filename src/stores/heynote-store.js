@@ -9,6 +9,7 @@ import {
     SCRATCH_FILE_NAME, WINDOW_FULLSCREEN_STATE, WINDOW_FOCUS_STATE, 
     SAVE_TABS_STATE, LOAD_TABS_STATE, CONTEXT_MENU_CLOSED,
     DEFAULT_LEFT_PANEL_WIDTH, DEFAULT_OUTLINE_PANEL_WIDTH, FOCUS_EDITOR_EVENT,
+    READING_MODE_ENABLED,
 } from "../common/constants"
 
 
@@ -34,6 +35,12 @@ export const useHeynoteStore = defineStore("heynote", {
         // indices (into outline) of the items selected in the outline panel
         outlineSelection: [],
         outlineSelectionAnchor: null,
+
+        // reading mode (rendered, read-only view of the current note)
+        readingMode: false,
+        // bumped on document changes of the current editor, only while in reading mode
+        readingDocVersion: 0,
+        readingScrollRequest: null,
         libraryId: 0,
         createBufferParams: {
             mode: "new",
@@ -90,6 +97,56 @@ export const useHeynoteStore = defineStore("heynote", {
             if (changed) {
                 // indices are no longer valid
                 this.clearOutlineSelection()
+            }
+        },
+
+        toggleReadingMode() {
+            if (!READING_MODE_ENABLED && !this.readingMode) {
+                return
+            }
+            this.readingMode = !this.readingMode
+            if (!this.readingMode) {
+                // nextTick-ish: let the editor become non-inert before focusing it
+                requestAnimationFrame(() => this.focusEditor())
+            }
+        },
+
+        scrollReadingViewTo(pos) {
+            this.readingScrollRequest = { pos, id: (this.readingScrollRequest?.id ?? 0) + 1 }
+        },
+
+        /**
+         * Select an outline item and jump to it (scrolls the reading view in reading mode)
+         */
+        selectOutlineItem(index) {
+            const item = this.outline[index]
+            if (!item) {
+                return
+            }
+            this.outlineSelection = [index]
+            this.outlineSelectionAnchor = index
+            if (this.readingMode) {
+                this.scrollReadingViewTo(item.pos)
+                return
+            }
+            toRaw(this.currentEditor)?.scrollToOutlineItem(item.pos)
+        },
+
+        /**
+         * Move the block of outline item `fromIndex` so that it ends up before outline item
+         * `toIndex` (or after the last item if toIndex === outline.length)
+         */
+        moveOutlineItem(fromIndex, toIndex) {
+            const editor = toRaw(this.currentEditor)
+            const from = this.outline[fromIndex]
+            if (!editor || !from || toIndex === fromIndex || toIndex === fromIndex + 1) {
+                return
+            }
+            const before = this.outline[toIndex]
+            const after = before ? null : this.outline[this.outline.length - 1]
+            editor.moveBlockAt(from.pos, before ? before.pos : after.pos, !before)
+            if (!this.readingMode) {
+                editor.focus()
             }
         },
 

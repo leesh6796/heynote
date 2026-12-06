@@ -1,0 +1,139 @@
+@use "include" as *
+
+// Rendered markdown/code from note blocks. Shared by the block preview widget in the
+// editor and the (whole note) reading view.
+.rendered-markdown
+    --reading-fg: #24292f
+    --reading-muted: #6a737d
+    --reading-border: #e3e3e3
+    --reading-code-bg: rgba(0, 0, 0, 0.045)
+    --reading-link: #1f7ad1
+    +dark-mode
+        --reading-fg: #d8dee9
+        --reading-muted: #8b949e
+        --reading-border: #3a4252
+        --reading-code-bg: rgba(0, 0, 0, 0.22)
+        --reading-link: #6cb6ff
+
+    color: var(--reading-fg)
+    font-family: var(--system-font)
+    font-size: 15px
+    line-height: 1.65
+    word-wrap: break-word
+    h1, h2, h3, h4, h5, h6
+        line-height: 1.3
+        margin: 0.9em 0 0.45em 0
+        font-weight: 650
+    h1
+        font-size: 1.8em
+    h2
+        font-size: 1.45em
+    h3
+        font-size: 1.2em
+    h4
+        font-size: 1.05em
+    > :first-child
+        margin-top: 0
+    > :last-child
+        margin-bottom: 0
+    p
+        margin: 0.5em 0
+    ul, ol
+        padding-left: 1.6em
+        margin: 0.4em 0
+    ul
+        list-style: disc
+    ul ul
+        list-style: circle
+    ol
+        list-style: decimal
+    strong, b
+        font-weight: 700
+    em, i
+        font-style: italic
+    del, s
+        text-decoration: line-through
+    li
+        margin: 0.15em 0
+    li.task-list-item
+        list-style: none
+        margin-left: -1.3em
+    input.task-checkbox
+        margin: 0 0.5em 0 0
+        vertical-align: middle
+        cursor: pointer
+        accent-color: #1f8deb
+    a
+        color: var(--reading-link)
+        text-decoration: none
+        &:hover
+            text-decoration: underline
+    blockquote
+        margin: 0.6em 0
+        padding: 0.1em 1em
+        border-left: 3px solid var(--reading-border)
+        color: var(--reading-muted)
+    hr
+        border: none
+        border-top: 1px solid var(--reading-border)
+        margin: 1.2em 0
+    table
+        border-collapse: collapse
+        margin: 0.6em 0
+        display: block
+        overflow-x: auto
+    th, td
+        border: 1px solid var(--reading-border)
+        padding: 4px 10px
+    th
+        background: var(--reading-code-bg)
+        font-weight: 600
+    img
+        max-width: 100%
+        height: auto
+        border-radius: 3px
+    code
+        font-family: "Hack", ui-monospace, Menlo, monospace
+        font-size: 0.88em
+        background: var(--reading-code-bg)
+        padding: 0.1em 0.35em
+        border-radius: 3px
+    pre.code-block
+        position: relative
+        background: var(--reading-code-bg)
+        border: 1px solid var(--reading-border)
+        border-radius: 5px
+        padding: 12px 14px
+        margin: 0.6em 0
+        overflow-x: auto
+        line-height: 1.5
+        code
+            background: none
+            padding: 0
+            font-size: 13px
+            white-space: pre
+    .code-lang
+        position: absolute
+        top: 4px
+        right: 8px
+        font-family: var(--system-font)
+        font-size: 11px
+        color: var(--reading-muted)
+        user-select: none
+
+// block preview widget inside the editor
+.cm-editor .heynote-block-preview
+    // .cm-content uses pre-wrap; rendered HTML should wrap/collapse like a normal page
+    white-space: normal
+    padding: 4px 6px 8px 6px
+    cursor: default
+    user-select: text
+    pre.code-block code
+        white-space: pre
+    // static marker instead of the caret when the cursor is on this block
+    &.active
+        box-shadow: inset 2px 0 0 0 var(--highlight-color, #48b57e)
+
+// the caret would be drawn as tall as the rendered block and blink: hide it
+.cm-editor.heynote-cursor-on-preview .cm-cursorLayer
+    display: none

@@ -41,6 +41,8 @@ import { cutCommand, copyCommand, pasteCommand } from "./clipboard/copy-paste.js
 import { markModeMoveCommand, toggleSelectionMarkMode, selectionMarkModeCancel } from "./mark-mode.js"
 import { insertDateAndTime } from "./date-time.js"
 import { foldBlock, unfoldBlock, toggleBlockFold } from "./fold-gutter.js"
+import { toggleBlockPreview } from "./block-preview/index.js"
+import { READING_MODE_ENABLED } from "@/src/common/constants.js"
 import { useHeynoteStore } from "../stores/heynote-store.js";
 import { useSettingsStore } from "../stores/settings-store.js"
 import { toggleSpellcheck, enableSpellcheck, disableSpellcheck } from "./spell-check.js"
@@ -107,6 +109,13 @@ export function toggleAlwaysOnTop(editor) {
 export function toggleLeftPanel(editor) {
     return (view) => {
         useHeynoteStore().toggleLeftPanel()
+        return true
+    }
+}
+
+export function toggleReadingMode(editor) {
+    return (view) => {
+        useHeynoteStore().toggleReadingMode()
         return true
     }
 }
@@ -182,6 +191,10 @@ const HEYNOTE_COMMANDS = {
     toggleBlockFold: cmd(toggleBlockFold, "Block", "Toggle block fold"),
     toggleLeftPanel: cmd(toggleLeftPanel, "Editor", "Toggle left sidebar panel", global),
     toggleOutlinePanel: cmd(toggleOutlinePanel, "Editor", "Toggle outline panel", global),
+    ...(READING_MODE_ENABLED ? {
+        toggleReadingMode: cmd(toggleReadingMode, "Editor", "Toggle reading mode", global),
+    } : {}),
+    toggleBlockPreview: cmd(toggleBlockPreview, "Block", "Toggle block preview (render markdown)"),
     openBufferExplorer: cmd(openBufferExplorer, "Buffer", "Open buffer explorer", global),
     openLibrarySearch: cmd(openLibrarySearch, "Search", "Open library search", global),
 
@@ -198,6 +211,20 @@ const HEYNOTE_COMMANDS = {
             return true
         }, "Buffer", `Switch to tab ${i+1}`, global),
     ])),
+
+    // outline commands
+    ...Object.fromEntries(Array.from({ length: 9 }, (_, i) => [
+        "gotoOutlineItem" + (i+1),
+        cmdLessContext(() => {
+            useHeynoteStore().selectOutlineItem(i)
+            return true
+        }, "Outline", `Go to outline item ${i+1}`, global),
+    ])),
+    gotoLastOutlineItem: cmdLessContext(() => {
+        const store = useHeynoteStore()
+        store.selectOutlineItem(store.outline.length - 1)
+        return true
+    }, "Outline", "Go to last outline item", global),
 
     // spellcheck
     toggleSpellcheck: cmd(toggleSpellcheck, "Spellchecker", "Toggle Spellchecking"),

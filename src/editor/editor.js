@@ -12,7 +12,7 @@ import { customSetup } from "./setup.js"
 import { heynoteLang } from "./lang-heynote/heynote.js"
 import { getCloseBracketsExtensions } from "./close-brackets.js"
 import { noteBlockExtension, blockLineNumbers, blockState, getActiveNoteBlock, triggerCursorChange } from "./block/block.js"
-import { heynoteEvent, SET_CONTENT, DELETE_BLOCK, APPEND_BLOCK, SET_FONT } from "./annotation.js";
+import { heynoteEvent, MOVE_BLOCK, SET_CONTENT, DELETE_BLOCK, APPEND_BLOCK, SET_FONT } from "./annotation.js";
 import { getBlockDelimiter } from "./block/block-parsing.js"
 import { changeCurrentBlockLanguage, triggerCurrenciesLoaded, deleteBlock, selectAll } from "./block/commands.js"
 import { formatBlockContent } from "./block/format-code.js"
@@ -28,6 +28,7 @@ import { colorPreviewExtension } from "./color-preview.js"
 import { indentation } from "./indentation.js"
 import { HEYNOTE_COMMANDS } from "./commands.js";
 import { outlineExtension, getOutline, getActiveOutlineIndex } from "./outline.js"
+import { blockPreviewExtension, previewedBlocks, setBlockPreview } from "./block-preview/index.js"
 import { NoteFormat } from "../common/note-format.js"
 import { AUTO_SAVE_INTERVAL } from "../common/constants.js"
 import { useHeynoteStore } from "../stores/heynote-store.js";
@@ -118,6 +119,7 @@ export class HeynoteEditor {
                 heynoteLang(),
                 noteBlockExtension(this),
                 outlineExtension(this),
+                blockPreviewExtension(),
                 languageDetection(path, () => this),
                 
                 this.cursorBlinkCompartment.of(drawSelection({cursorBlinkRate})),
@@ -336,6 +338,42 @@ export class HeynoteEditor {
             selection: EditorSelection.cursor(cursor),
             scrollIntoView: true,
             annotations: [heynoteEvent.of(DELETE_BLOCK), isolateHistory.of("full")],
+        })
+    }
+
+    /**
+     * Move the block containing `pos` to before (or after, if `placeAfter`) the block
+     * containing `targetPos`, in a single undoable transaction.
+     */
+    moveBlockAt(pos, targetPos, placeAfter = false) {
+        const state = this.view.state
+        const blocks = state.field(blockState)
+        const findBlock = (p) => blocks.find(b => b.content.from <= p && p <= b.content.to)
+        const block = findBlock(pos)
+        const target = findBlock(targetPos)
+        if (!block || !target || block === target) {
+            return
+        }
+        const insertAt = placeAfter ? target.range.to : target.range.from
+        if (insertAt === block.range.from || insertAt === block.range.to) {
+            return
+        }
+        // every block's text starts with its "\n∞∞∞lang\n" delimiter, so moving the whole
+        // range keeps the document well formed (also when moving to/from the first position)
+        const text = state.doc.sliceString(block.range.from, block.range.to)
+        const changes = state.changes([
+            {from: block.range.from, to: block.range.to},
+            {from: insertAt, insert: text},
+        ])
+        const newStart = changes.mapPos(insertAt, -1)
+        const cursor = newStart + (block.content.from - block.range.from)
+        // a previewed block stays previewed after being moved
+        const wasPreviewed = state.field(previewedBlocks).includes(block.content.from)
+        this.view.dispatch({
+            changes,
+            selection: EditorSelection.cursor(cursor),
+            effects: wasPreviewed ? setBlockPreview.of({pos: cursor, on: true}) : [],
+            annotations: [heynoteEvent.of(MOVE_BLOCK), isolateHistory.of("full")],
         })
     }
 
