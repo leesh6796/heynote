@@ -38,6 +38,8 @@ export const useHeynoteStore = defineStore("heynote", {
 
         // reading mode (rendered, read-only view of the current note)
         readingMode: false,
+        // positions of the blocks being dragged from the outline panel (to another note)
+        draggingOutlineBlocks: null,
         // bumped on document changes of the current editor, only while in reading mode
         readingDocVersion: 0,
         readingScrollRequest: null,
@@ -166,6 +168,22 @@ export const useHeynoteStore = defineStore("heynote", {
             this.clearOutlineSelection()
             editor.deleteBlocksAt(positions)
             editor.focus()
+        },
+
+        /**
+         * Move the blocks at `positions` (in the current note) to the end of the note at
+         * `targetPath`
+         */
+        async moveBlocksToBuffer(positions, targetPath) {
+            if (!positions?.length || !targetPath || targetPath === this.currentBufferPath) {
+                return false
+            }
+            this.clearOutlineSelection()
+            const moved = await useEditorCacheStore().moveBlocksToOtherEditor(positions, targetPath)
+            if (!this.readingMode) {
+                this.focusEditor()
+            }
+            return moved
         },
 
         focusEditor() {

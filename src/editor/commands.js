@@ -1,6 +1,5 @@
 import * as codeMirrorCommands from "@codemirror/commands"
 import { 
-    undo, redo, 
     indentMore, indentLess,
     deleteCharBackward, deleteCharForward,
     deleteGroupBackward, deleteGroupForward,
@@ -42,6 +41,7 @@ import { markModeMoveCommand, toggleSelectionMarkMode, selectionMarkModeCancel }
 import { insertDateAndTime } from "./date-time.js"
 import { foldBlock, unfoldBlock, toggleBlockFold } from "./fold-gutter.js"
 import { toggleBlockPreview } from "./block-preview/index.js"
+import { undoWithMoves, redoWithMoves } from "./cross-note-move.js"
 import { READING_MODE_ENABLED, BLOCK_PREVIEW_ENABLED } from "@/src/common/constants.js"
 import { useHeynoteStore } from "../stores/heynote-store.js";
 import { useSettingsStore } from "../stores/settings-store.js"
@@ -254,8 +254,9 @@ const HEYNOTE_COMMANDS = {
     insertIndentation: cmdLessContext(insertIndentation, "Edit", "Insert indentation"),
 
     // directly from CodeMirror
-    undo: cmdLessContext(undo, "Edit", "Undo"),
-    redo: cmdLessContext(redo, "Edit", "Redo"),
+    // undo/redo that also handle blocks moved to other notes
+    undo: {...cmdLessContext(undoWithMoves, "Edit", "Undo"), name: "undo"},
+    redo: {...cmdLessContext(redoWithMoves, "Edit", "Redo"), name: "redo"},
     indentMore: cmdLessContext(indentMore, "Edit", "Indent more"),
     indentLess: cmdLessContext(indentLess, "Edit", "Indent less"),
     foldCode: cmdLessContext(foldCode, "Edit", "Fold code"),

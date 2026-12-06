@@ -224,9 +224,19 @@ const blockLayer = layer({
 })
 
 
+/**
+ * Size of the first block's delimiter in a state. (Per state: the global firstBlockDelimiterSize
+ * is from whichever editor parsed last, which breaks with several notes open, e.g. after moving
+ * a block to a hidden note.)
+ */
+function getFirstBlockDelimiterSize(state) {
+    return state.field(blockState, false)?.[0]?.delimiter.to ?? firstBlockDelimiterSize
+}
+
 const preventFirstBlockFromBeingDeleted = EditorState.changeFilter.of((tr) => {
     //console.log("change filter!", tr)
     const protect = []
+    const firstBlockDelimiterSize = getFirstBlockDelimiterSize(tr.startState)
     if (!tr.annotations.some(a => a.type === heynoteEvent) && firstBlockDelimiterSize) {
         protect.push(0, firstBlockDelimiterSize)
     }
@@ -247,9 +257,15 @@ const preventFirstBlockFromBeingDeleted = EditorState.changeFilter.of((tr) => {
  * Transaction filter to prevent the selection from being before the first block
   */
 const preventSelectionBeforeFirstBlock = EditorState.transactionFilter.of((tr) => {
-    if (!firstBlockDelimiterSize || tr.annotations.some(a => a.type === heynoteEvent)) {
+    if (!tr.selection || tr.annotations.some(a => a.type === heynoteEvent)) {
         return tr
     }
+    let firstBlockDelimiterSize = getFirstBlockDelimiterSize(tr.startState)
+    if (!firstBlockDelimiterSize) {
+        return tr
+    }
+    // the selection is in the coordinates of the new document
+    firstBlockDelimiterSize = tr.changes.mapPos(firstBlockDelimiterSize)
     tr?.selection?.ranges.forEach(range => {
         // change the selection to after the first block if the transaction sets the selection before the first block
         if (range && range.from < firstBlockDelimiterSize) {

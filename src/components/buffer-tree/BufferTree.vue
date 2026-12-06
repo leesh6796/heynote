@@ -55,6 +55,8 @@
                 backgroundNewFolderPosition: "top",
                 draggingBufferPath: null,
                 dragOverFolderPath: null,
+                // note that blocks dragged from the outline panel would be moved to
+                blockDropPath: null,
                 selectedItemKey: null,
             }
         },
@@ -104,6 +106,7 @@
                 "buffers",
                 "currentBufferPath",
                 "bufferTreeFocusRequestId",
+                "draggingOutlineBlocks",
             ]),
 
             visibleItems() {
@@ -579,6 +582,17 @@
             },
 
             onBufferDragOver(path, event) {
+                if (this.draggingOutlineBlocks) {
+                    // blocks dragged from the outline: can be dropped on any other note
+                    if (path === this.currentBufferPath) {
+                        this.blockDropPath = null
+                        return
+                    }
+                    event.preventDefault()
+                    event.dataTransfer.dropEffect = "move"
+                    this.blockDropPath = path
+                    return
+                }
                 if (!this.draggingBufferPath) {
                     this.dragOverFolderPath = null
                     return
@@ -593,7 +607,23 @@
                 this.dragOverFolderPath = targetDirectory
             },
 
+            onBufferDragLeave(path) {
+                if (this.blockDropPath === path) {
+                    this.blockDropPath = null
+                }
+            },
+
             async onBufferDrop(path, event) {
+                if (this.draggingOutlineBlocks) {
+                    const positions = this.draggingOutlineBlocks
+                    this.blockDropPath = null
+                    if (path === this.currentBufferPath) {
+                        return
+                    }
+                    event.preventDefault()
+                    await useHeynoteStore().moveBlocksToBuffer(positions, path)
+                    return
+                }
                 if (!this.draggingBufferPath) {
                     return
                 }
@@ -709,6 +739,7 @@
                     scratch: item.scratch,
                     selected: itemKey(item) === selectedItemKey,
                     'drop-target': item.type === 'folder' && dragOverFolderPath === item.path,
+                    'block-drop-target': item.type === 'buffer' && blockDropPath === item.path,
                 }"
                 :style="{ '--indent-level': item.level }"
                 :draggable="item.type === 'buffer' && !item.scratch"
@@ -721,6 +752,7 @@
                 @dragend="item.type === 'buffer' ? onBufferDragEnd() : null"
                 @dragover="item.type === 'folder' ? onFolderDragOver(item.path, $event) : item.type === 'buffer' ? onBufferDragOver(item.path, $event) : null"
                 @drop="item.type === 'folder' ? onFolderDrop(item.path, $event) : item.type === 'buffer' ? onBufferDrop(item.path, $event) : null"
+                @dragleave="item.type === 'buffer' ? onBufferDragLeave(item.path) : null"
             >
                 <span
                     v-for="guideLevel in indentGuides(item.level)"
@@ -783,6 +815,11 @@
                     background-color: #244233
             &.scratch
                 font-style: italic
+            &.block-drop-target
+                background-color: rgba(0,0,0, 0.10)
+                box-shadow: inset 0 0 0 1px #48b57e
+                +dark-mode
+                    background-color: rgba(255,255,255, 0.16)
         &.folder
             background-image: url('@/assets/icons/caret-right.svg')
             background-size: 12px

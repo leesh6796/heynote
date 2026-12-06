@@ -6,6 +6,7 @@ import { useSettingsStore } from './settings-store'
 import { useErrorStore } from './error-store'
 import { useHeynoteStore } from './heynote-store'
 import { HeynoteEditor } from '../editor/editor'
+import { moveBlocksToEditor, dropMovesForEditor } from '../editor/cross-note-move.js'
 
 // keep max 5 editor instances that are stale in memory
 const NUM_EDITOR_INSTANCES = 5
@@ -93,6 +94,8 @@ export const useEditorCacheStore = defineStore("editorCache", {
             if (!this.cache[pathToFree]) {
                 return
             }
+            // moves to/from this note can no longer be undone
+            dropMovesForEditor(toRaw(this.cache[pathToFree]))
             this.cache[pathToFree].destroy(save)
             delete this.cache[pathToFree]
             this.lru = this.lru.filter(p => p !== pathToFree)
@@ -234,26 +237,39 @@ export const useEditorCacheStore = defineStore("editorCache", {
         moveCurrentBlockToOtherEditor(targetPath) {
             const heynoteStore = useHeynoteStore()
             const editor = toRaw(this.cache[heynoteStore.currentBufferPath])
-            let [otherEditor, created] = this.getOrCreateEditor(targetPath)
+            if (!editor) {
+                return
+            }
+            const pos = editor.view.state.selection.main.head
+            return this.moveBlocksToOtherEditor([pos], targetPath)
+        },
+
+        /**
+         * Move the blocks of the current note containing `positions` to the end of the note
+         * at `targetPath` (undoable from both notes)
+         */
+        async moveBlocksToOtherEditor(positions, targetPath) {
+            const heynoteStore = useHeynoteStore()
+            const sourcePath = heynoteStore.currentBufferPath
+            const editor = toRaw(this.cache[sourcePath])
+            if (!editor || !targetPath || targetPath === sourcePath) {
+                return false
+            }
+            let [otherEditor, created] = this.getOrCreateEditor(targetPath, { focus: false })
             otherEditor = toRaw(otherEditor)
-            otherEditor.hide()
+            if (created) {
+                otherEditor.hide()
+            }
+            // keep the source editor as the most recently used one
+            this.updateLru(sourcePath)
 
-            const content = editor.getActiveBlockContent()
-            otherEditor.contentLoadedPromise.then(() => {
-                otherEditor.appendBlockContent(content)
-                editor.deleteActiveBlock()
-
+            const moved = await moveBlocksToEditor(editor, positions, otherEditor)
+            if (moved) {
                 // add the target buffer to recent buffers so that it shows up at the top of the buffer selector
                 heynoteStore.addRecentBuffer(targetPath)
-                heynoteStore.addRecentBuffer(heynoteStore.currentBufferPath)
-
-                // if otherEditor was just created, we can move it to the end of the LRU so that it's the first to be cleaned up
-                if (created) {
-                    this.updateLru(targetPath, true)
-                }
-            })
-
-            //console.log("LRU", this.lru)
+                heynoteStore.addRecentBuffer(sourcePath)
+            }
+            return moved
         },
 
         getAllBufferContent() {

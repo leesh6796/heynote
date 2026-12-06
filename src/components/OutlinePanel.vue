@@ -137,12 +137,26 @@
                 store.selectOutlineItem(index)
             },
 
-            // ---- drag & drop reordering (moves the item's block in the note)
+            // ---- drag & drop: reordering (moves the item's block in the note), or dropping on
+            // a note in the note tree (moves the block(s) to the end of that note)
             onDragStart(index, event) {
                 this.dragIndex = index
                 event.dataTransfer.effectAllowed = "move"
                 // required for Firefox to start the drag
                 event.dataTransfer.setData("text/plain", String(index))
+                // dragging a selected item drags the whole selection (to another note)
+                const store = this.heynoteStore
+                const indexes = store.outlineSelection.includes(index) ? store.outlineSelection : [index]
+                store.draggingOutlineBlocks = indexes
+                    .map(i => this.outline[i]?.pos)
+                    .filter(pos => pos !== undefined)
+            },
+
+            onListDragLeave(event) {
+                // hide the drop indicator when dragging out of the list (e.g. to the note tree)
+                if (!event.currentTarget.contains(event.relatedTarget)) {
+                    this.dropIndex = null
+                }
             },
 
             onDragOver(index, event) {
@@ -169,6 +183,7 @@
             onDragEnd() {
                 this.dragIndex = null
                 this.dropIndex = null
+                this.heynoteStore.draggingOutlineBlocks = null
             },
 
             onItemContextMenu(index) {
@@ -199,7 +214,7 @@
             <MainMenuButton v-if="!showLeftPanel" />
             <span class="title">Outline</span>
         </div>
-        <div class="outline-content" tabindex="-1" @keydown="onKeyDown">
+        <div class="outline-content" tabindex="-1" @keydown="onKeyDown" @dragleave="onListDragLeave">
             <div
                 v-for="(item, index) in outline"
                 :key="item.pos + ':' + item.text"

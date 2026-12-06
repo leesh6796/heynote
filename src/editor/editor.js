@@ -2,7 +2,7 @@ import { Annotation, EditorState, Compartment, Facet, EditorSelection, Transacti
 import { EditorView, keymap as cmKeymap, drawSelection, highlightWhitespace } from "@codemirror/view"
 import { ensureSyntaxTree, foldState, foldEffect } from "@codemirror/language"
 import { markdown, markdownKeymap } from "@codemirror/lang-markdown"
-import { undo, redo, isolateHistory } from "@codemirror/commands"
+import { isolateHistory } from "@codemirror/commands"
 
 import { heynoteLight } from "./theme/light.js"
 import { heynoteDark } from "./theme/dark.js"
@@ -28,6 +28,7 @@ import { colorPreviewExtension } from "./color-preview.js"
 import { indentation } from "./indentation.js"
 import { HEYNOTE_COMMANDS } from "./commands.js";
 import { outlineExtension, getOutline, getActiveOutlineIndex } from "./outline.js"
+import { crossNoteMoveExtension, undoWithMoves, redoWithMoves } from "./cross-note-move.js"
 import { blockPreviewExtension, previewedBlocks, setBlockPreview } from "./block-preview/index.js"
 import { NoteFormat } from "../common/note-format.js"
 import { BLOCK_PREVIEW_ENABLED } from "../common/constants.js"
@@ -120,6 +121,7 @@ export class HeynoteEditor {
                 heynoteLang(),
                 noteBlockExtension(this),
                 outlineExtension(this),
+                crossNoteMoveExtension(),
                 BLOCK_PREVIEW_ENABLED ? blockPreviewExtension() : [],
                 languageDetection(path, () => this),
                 
@@ -595,11 +597,11 @@ export class HeynoteEditor {
     }
 
     undo() {
-        undo(this.view)
+        undoWithMoves(this.view)
     }
 
     redo() {
-        redo(this.view)
+        redoWithMoves(this.view)
     }
 
     selectAll() {
