@@ -8,6 +8,10 @@ export const OFFICIAL_DOWNLOAD_URL = "https://heynote.com"
 // Whole-note reading mode (ReadingView). Disabled for now in favour of the per-block
 // preview (Mod-E); set to true (and give toggleReadingMode a key binding) to re-enable.
 export const READING_MODE_ENABLED = false
+
+// Per-block markdown preview (src/editor/block-preview/, Mod-E). Disabled for now: when false
+// the editor extension isn't loaded and the command/key binding aren't registered.
+export const BLOCK_PREVIEW_ENABLED = false
 export const AUTO_SAVE_INTERVAL = 2000
 export const DEFAULT_LEFT_PANEL_WIDTH = 210
 export const DEFAULT_OUTLINE_PANEL_WIDTH = 200

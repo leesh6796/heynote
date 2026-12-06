@@ -30,6 +30,7 @@ import { HEYNOTE_COMMANDS } from "./commands.js";
 import { outlineExtension, getOutline, getActiveOutlineIndex } from "./outline.js"
 import { blockPreviewExtension, previewedBlocks, setBlockPreview } from "./block-preview/index.js"
 import { NoteFormat } from "../common/note-format.js"
+import { BLOCK_PREVIEW_ENABLED } from "../common/constants.js"
 import { AUTO_SAVE_INTERVAL } from "../common/constants.js"
 import { useHeynoteStore } from "../stores/heynote-store.js";
 import { useErrorStore } from "../stores/error-store.js";
@@ -119,7 +120,7 @@ export class HeynoteEditor {
                 heynoteLang(),
                 noteBlockExtension(this),
                 outlineExtension(this),
-                blockPreviewExtension(),
+                BLOCK_PREVIEW_ENABLED ? blockPreviewExtension() : [],
                 languageDetection(path, () => this),
                 
                 this.cursorBlinkCompartment.of(drawSelection({cursorBlinkRate})),
@@ -368,7 +369,7 @@ export class HeynoteEditor {
         const newStart = changes.mapPos(insertAt, -1)
         const cursor = newStart + (block.content.from - block.range.from)
         // a previewed block stays previewed after being moved
-        const wasPreviewed = state.field(previewedBlocks).includes(block.content.from)
+        const wasPreviewed = !!state.field(previewedBlocks, false)?.includes(block.content.from)
         this.view.dispatch({
             changes,
             selection: EditorSelection.cursor(cursor),

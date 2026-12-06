@@ -29,7 +29,6 @@ export const keyHelpStr = (platform: string, extended: boolean = false) => {
             [`${modChar} + Shift + ] / [`, "Switch to next/previous tab"],
             [`${modChar} + Shift + S`, "Toggle the note list sidebar"],
             [`${modChar} + Shift + O`, "Toggle the outline panel"],
-            [`${modChar} + E`, "Toggle preview (rendered markdown) of the current block"],
         )
     }
     
