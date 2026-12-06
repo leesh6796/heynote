@@ -4,6 +4,10 @@ export const SCRATCH_FILE_NAME = "scratch.txt"
 // release never overwrites it. Official releases can be downloaded manually.
 export const AUTO_UPDATE_DISABLED = true
 export const OFFICIAL_DOWNLOAD_URL = "https://heynote.com"
+
+// Whole-note reading mode (ReadingView). Disabled for now in favour of the per-block
+// preview (Mod-E); set to true (and give toggleReadingMode a key binding) to re-enable.
+export const READING_MODE_ENABLED = false
 export const AUTO_SAVE_INTERVAL = 2000
 export const DEFAULT_LEFT_PANEL_WIDTH = 210
 export const DEFAULT_OUTLINE_PANEL_WIDTH = 200

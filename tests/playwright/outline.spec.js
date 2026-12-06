@@ -1,5 +1,6 @@
 import { test, expect } from "@playwright/test";
 import { HeynotePage } from "./test-utils.js";
+import { READING_MODE_ENABLED } from "@/src/common/constants.js";
 
 let heynotePage
 
@@ -217,4 +218,75 @@ test("right-click selects the item (if not already selected)", async ({ page }) 
     // right-clicking an unselected item selects only that one
     await items.nth(3).click({ button: "right" })
     await expect(page.locator(".outline-panel .item.selected")).toHaveText(["D"])
+})
+
+test("Mod+1..9 / Mod+0 jump to outline items", async ({ page }) => {
+    await heynotePage.setContent(DELETE_CONTENT)
+    const content = await heynotePage.getContent()
+    await page.locator("body").press(heynotePage.agnosticKey("Mod+3"))
+    await expect(page.locator(".outline-panel .item.selected")).toHaveText(["C"])
+    expect(await heynotePage.getCursorPosition()).toBe(content.indexOf("# C"))
+    await page.locator("body").press(heynotePage.agnosticKey("Mod+1"))
+    expect(await heynotePage.getCursorPosition()).toBe(content.indexOf("# A"))
+    await page.locator("body").press(heynotePage.agnosticKey("Mod+0"))
+    expect(await heynotePage.getCursorPosition()).toBe(content.indexOf("# D"))
+    // out of range: nothing happens
+    await page.locator("body").press(heynotePage.agnosticKey("Mod+9"))
+    expect(await heynotePage.getCursorPosition()).toBe(content.indexOf("# D"))
+})
+
+test("Mod+number works in reading mode too", async ({ page }) => {
+    test.skip(!READING_MODE_ENABLED, "reading mode is disabled")
+    await heynotePage.setContent(DELETE_CONTENT)
+    await page.locator("body").press(heynotePage.agnosticKey("Mod+e"))
+    await expect(page.locator(".reading-view")).toBeVisible()
+    await page.locator("body").press(heynotePage.agnosticKey("Mod+2"))
+    await expect(page.locator(".outline-panel .item.selected")).toHaveText(["B"])
+    // reading mode stays on and the note is unchanged
+    await expect(page.locator(".reading-view")).toBeVisible()
+    expect(await heynotePage.getContent()).toBe(DELETE_CONTENT)
+})
+
+test("drag an outline item to reorder blocks (undoable)", async ({ page }) => {
+    await heynotePage.setContent(DELETE_CONTENT)
+    const items = page.locator(".outline-panel .item")
+    // drag D onto the upper half of A -> D moves to the top
+    const a = await items.nth(0).boundingBox()
+    await items.nth(3).dragTo(items.nth(0), { targetPosition: { x: 10, y: 2 } })
+    await expect(items).toHaveText(["D", "A", "B", "C"])
+    expect(await heynotePage.getContent()).toBe("\n∞∞∞text\n# D\nd\n\n∞∞∞text\n# A\na\n∞∞∞text\n# B\nb\n∞∞∞text\n# C\nc")
+
+    // drag A onto the lower half of C (last) -> A moves to the end
+    const c = await items.nth(3).boundingBox()
+    await items.nth(1).dragTo(items.nth(3), { targetPosition: { x: 10, y: c.height - 2 } })
+    await expect(items).toHaveText(["D", "B", "C", "A"])
+
+    await page.locator("body").press(heynotePage.agnosticKey("Mod+z"))
+    await expect(items).toHaveText(["D", "A", "B", "C"])
+    await page.locator("body").press(heynotePage.agnosticKey("Mod+z"))
+    await expect(items).toHaveText(["A", "B", "C", "D"])
+    expect(await heynotePage.getContent()).toBe(DELETE_CONTENT)
+})
+
+test("dropping an item next to itself does nothing", async ({ page }) => {
+    await heynotePage.setContent(DELETE_CONTENT)
+    const items = page.locator(".outline-panel .item")
+    const b = await items.nth(1).boundingBox()
+    await items.nth(1).dragTo(items.nth(1), { targetPosition: { x: 10, y: 2 } })
+    await items.nth(1).dragTo(items.nth(2), { targetPosition: { x: 10, y: 2 } })
+    await expect(items).toHaveText(["A", "B", "C", "D"])
+    expect(await heynotePage.getContent()).toBe(DELETE_CONTENT)
+})
+
+test("reordering in reading mode re-uses cached renders", async ({ page }) => {
+    test.skip(!READING_MODE_ENABLED, "reading mode is disabled")
+    await heynotePage.setContent(DELETE_CONTENT)
+    await page.locator("body").press(heynotePage.agnosticKey("Mod+e"))
+    const blocks = page.locator(".reading-view .reading-block")
+    await expect(blocks).toHaveCount(4)
+    const before = await page.evaluate(() => window.__heynoteReadingStats.renders)
+    const items = page.locator(".outline-panel .item")
+    await items.nth(3).dragTo(items.nth(0), { targetPosition: { x: 10, y: 2 } })
+    await expect(blocks.locator("h1")).toHaveText(["D", "A", "B", "C"])
+    expect(await page.evaluate(() => window.__heynoteReadingStats.renders)).toBe(before)
 })

@@ -88,4 +88,4 @@ const heynoteLight = [
     syntaxHighlighting(highlightStyle),
 ];
 
-export { heynoteLight };
+export { heynoteLight, highlightStyle as lightHighlightStyle };

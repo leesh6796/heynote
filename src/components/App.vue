@@ -24,6 +24,7 @@
     import DrawImageModal from './draw/DrawImageModal.vue'
     import LeftPanel from './LeftPanel.vue'
     import OutlinePanel from './OutlinePanel.vue'
+    import ReadingView from './ReadingView.vue'
 
     export default {
         components: {
@@ -39,6 +40,7 @@
             DrawImageModal,
             LeftPanel,
             OutlinePanel,
+            ReadingView,
         },
 
         data() {
@@ -151,6 +153,7 @@
                 "drawImageId",
                 "showLeftPanel",
                 "showOutlinePanel",
+                "readingMode",
                 "isFullscreen",
             ]),
             ...mapState(useSettingsStore, [
@@ -162,7 +165,7 @@
             },
 
             editorInert() {
-                return this.dialogVisible
+                return this.dialogVisible || this.readingMode
             },
 
             showTabBar() {
@@ -315,6 +318,10 @@
                     class="editor"
                     ref="editor"
                 />
+                <ReadingView
+                    v-if="readingMode && currentBufferPath"
+                    class="reading"
+                />
             </div>
         </div>
         <StatusBar 
@@ -394,12 +401,20 @@
             display: flex
             flex-direction: row
             .editor-container
+                position: relative
                 height: 100%
                 width: 0
                 min-width: 0
                 flex-grow: 1
                 .editor
                     height: 100%
+                .reading
+                    position: absolute
+                    height: auto
+                    top: 0
+                    left: 0
+                    right: 0
+                    bottom: 0
         .overlay
             .popup
                 position: absolute
@@ -413,9 +428,11 @@
             left: 0
 
         &.left-panel-visible
-            .main-container .editor-container .editor
+            .main-container .editor-container .editor, .main-container .editor-container .reading
                 border-left: 1px solid var(--tab-bar-border-bottom-color)
         &.tab-bar-visible
             .main-container .editor-container .editor
                 height: calc(100% - var(--tab-bar-height))
+            .main-container .editor-container .reading
+                top: var(--tab-bar-height)
 </style>

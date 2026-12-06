@@ -1,5 +1,5 @@
 <script>
-    import { toRaw, nextTick } from "vue"
+    import { nextTick } from "vue"
     import { mapState, mapStores } from "pinia"
 
     import { TITLE_BAR_BG_LIGHT, TITLE_BAR_BG_DARK, TITLE_BAR_BG_LIGHT_BLURRED, TITLE_BAR_BG_DARK_BLURRED } from "@/src/common/constants"
@@ -16,6 +16,8 @@
         data() {
             return {
                 isResizing: false,
+                dragIndex: null,
+                dropIndex: null,
                 resizeStartX: 0,
                 resizeStartWidth: 0,
             }
@@ -132,12 +134,41 @@
                     store.outlineSelectionAnchor = index
                     return
                 }
-                store.outlineSelection = [index]
-                store.outlineSelectionAnchor = index
-                const editor = toRaw(this.currentEditor)
-                if (editor) {
-                    editor.scrollToOutlineItem(item.pos)
+                store.selectOutlineItem(index)
+            },
+
+            // ---- drag & drop reordering (moves the item's block in the note)
+            onDragStart(index, event) {
+                this.dragIndex = index
+                event.dataTransfer.effectAllowed = "move"
+                // required for Firefox to start the drag
+                event.dataTransfer.setData("text/plain", String(index))
+            },
+
+            onDragOver(index, event) {
+                if (this.dragIndex === null) {
+                    return
                 }
+                event.preventDefault()
+                event.dataTransfer.dropEffect = "move"
+                const rect = event.currentTarget.getBoundingClientRect()
+                // drop before this item if in its upper half, otherwise after it
+                this.dropIndex = event.clientY < rect.top + rect.height / 2 ? index : index + 1
+            },
+
+            onDrop(event) {
+                event.preventDefault()
+                const from = this.dragIndex
+                const to = this.dropIndex
+                this.onDragEnd()
+                if (from !== null && to !== null) {
+                    this.heynoteStore.moveOutlineItem(from, to)
+                }
+            },
+
+            onDragEnd() {
+                this.dragIndex = null
+                this.dropIndex = null
             },
 
             onItemContextMenu(index) {
@@ -173,8 +204,20 @@
                 v-for="(item, index) in outline"
                 :key="item.pos + ':' + item.text"
                 ref="items"
-                :class="{item: true, active: index === outlineActiveIndex, selected: outlineSelection.includes(index)}"
+                :class="{
+                    item: true,
+                    active: index === outlineActiveIndex,
+                    selected: outlineSelection.includes(index),
+                    dragging: index === dragIndex,
+                    'drop-before': dropIndex === index && dragIndex !== null,
+                    'drop-after': dropIndex === index + 1 && index === outline.length - 1 && dragIndex !== null,
+                }"
                 :title="item.text"
+                draggable="true"
+                @dragstart="onDragStart(index, $event)"
+                @dragover="onDragOver(index, $event)"
+                @drop="onDrop"
+                @dragend="onDragEnd"
                 @click="onItemClick(item, index, $event)"
                 @contextmenu.prevent="onItemContextMenu(index)"
             >{{ item.text }}</div>
@@ -250,6 +293,12 @@
                 background-color: #d4ded9
                 +dark-mode
                     background-color: #244233
+            &.dragging
+                opacity: 0.4
+            &.drop-before
+                box-shadow: inset 0 2px 0 0 #2482ce
+            &.drop-after
+                box-shadow: inset 0 -2px 0 0 #2482ce
             &.selected
                 background-color: #c3d7ee
                 color: rgba(0,0,0, 0.85)
