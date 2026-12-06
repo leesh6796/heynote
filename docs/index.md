@@ -58,7 +58,6 @@ Available for Mac, Windows, and Linux.
 ⌘ + Shift + ] / [   Switch to next/previous tab
 ⌘ + Shift + S       Toggle the note list sidebar
 ⌘ + Shift + O       Toggle the outline panel
-⌘ + E               Toggle preview (rendered markdown) of the current block
 ```
 
 **On Windows and Linux**
@@ -86,7 +85,6 @@ Ctrl + 1…9             Go to outline item 1…9 (Ctrl + 0 for the last item)
 Ctrl + Shift + ] / [   Switch to next/previous tab
 Ctrl + Shift + S       Toggle the note list sidebar
 Ctrl + Shift + O       Toggle the outline panel
-Ctrl + E               Toggle preview (rendered markdown) of the current block
 ```
 
 You can see all the key bindings in the command palette and in Settings under Key Bindings.

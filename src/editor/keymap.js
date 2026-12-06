@@ -5,6 +5,7 @@ import { keyName } from "w3c-keyname"
 
 
 import { HEYNOTE_COMMANDS } from "./commands.js"
+import { BLOCK_PREVIEW_ENABLED } from "@/src/common/constants.js"
 
 
 const cmd = (key, command, scope) => ({key, command, scope})
@@ -142,7 +143,7 @@ export const DEFAULT_KEYMAP = [
     // sidebar
     cmd("Mod-Shift-s", "toggleLeftPanel"),
     cmd("Mod-Shift-o", "toggleOutlinePanel"),
-    cmd("Mod-e", "toggleBlockPreview"),
+    ...(BLOCK_PREVIEW_ENABLED ? [cmd("Mod-e", "toggleBlockPreview")] : []),
     cmd("Mod-Shift-e", "openBufferExplorer"),
     cmd("Mod-Shift-f", "openLibrarySearch"),
 

@@ -1,5 +1,9 @@
 import { test, expect } from "@playwright/test";
 import { HeynotePage } from "./test-utils.js";
+import { BLOCK_PREVIEW_ENABLED } from "@/src/common/constants.js";
+
+// the block preview is currently disabled
+test.skip(!BLOCK_PREVIEW_ENABLED, "block preview is disabled")
 
 let heynotePage
 

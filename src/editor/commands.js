@@ -42,7 +42,7 @@ import { markModeMoveCommand, toggleSelectionMarkMode, selectionMarkModeCancel }
 import { insertDateAndTime } from "./date-time.js"
 import { foldBlock, unfoldBlock, toggleBlockFold } from "./fold-gutter.js"
 import { toggleBlockPreview } from "./block-preview/index.js"
-import { READING_MODE_ENABLED } from "@/src/common/constants.js"
+import { READING_MODE_ENABLED, BLOCK_PREVIEW_ENABLED } from "@/src/common/constants.js"
 import { useHeynoteStore } from "../stores/heynote-store.js";
 import { useSettingsStore } from "../stores/settings-store.js"
 import { toggleSpellcheck, enableSpellcheck, disableSpellcheck } from "./spell-check.js"
@@ -194,7 +194,9 @@ const HEYNOTE_COMMANDS = {
     ...(READING_MODE_ENABLED ? {
         toggleReadingMode: cmd(toggleReadingMode, "Editor", "Toggle reading mode", global),
     } : {}),
-    toggleBlockPreview: cmd(toggleBlockPreview, "Block", "Toggle block preview (render markdown)"),
+    ...(BLOCK_PREVIEW_ENABLED ? {
+        toggleBlockPreview: cmd(toggleBlockPreview, "Block", "Toggle block preview (render markdown)"),
+    } : {}),
     openBufferExplorer: cmd(openBufferExplorer, "Buffer", "Open buffer explorer", global),
     openLibrarySearch: cmd(openLibrarySearch, "Search", "Open library search", global),
 
